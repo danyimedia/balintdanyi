@@ -3321,6 +3321,7 @@
     --c3-pic-in-scale:.97;                      /* it grows from here to 1: very subtle */
 
     --c3-ctl-inset:20px; /* the film's control: inside the box's edges by this, along its foot; the Vimeo mark the same inside its top right corner */
+    --c3-ctl-hit:14px;   /* 528 C2: how far past its drawn size each control takes the pointer -- the timeline above and below, the buttons all round */
     --c3-ctl-bar:3px;    /* the timeline's thickness */
     --c3-ctl-mark:14px;  /* the Vimeo mark's height (its word runs 3.5 times that) */
 
@@ -3596,6 +3597,10 @@
   #viewCase3 .c3-case.phloop .still{ z-index:1; }
   #viewCase3 .c3-case.phloop video.film-ph{ opacity:1; transition:none; }
   #viewCase3 .c3-case.film.phloop.live .still{ opacity:0; }
+  /* 528 C1 (his words: "I do not want a still image or a loop playing in the background of the actual video"): the still is
+     what shows while the film loads; once the film is live it leaves, so what lies beside a film narrower than the box is the
+     card's own black. After the film's own fade, never across it. A card off the film's place keeps its still. */
+  #viewCase3 .c3-case.film.live:not(.phloop) .still{ opacity:0; transition:opacity .45s ease .55s; }
   #viewCase3 .c3-case iframe, #viewCase3 .c3-case video.film-ph{ position:absolute; left:0; top:0; border:0; display:block; transform-origin:0 0; pointer-events:none; opacity:0; transition:opacity .5s ease; }   /* 446: the placeholder lives under the film's own law -- 445's parallel rule missed origin 0 0 and the scale conjugated about centre */
   #viewCase3 .c3-case.film iframe.live, #viewCase3 .c3-case video.film-ph.live{ opacity:1; }
   #viewCase3 .c3-3d.rest .c3-case.pick{ pointer-events:auto; cursor:pointer; }
@@ -3630,6 +3635,10 @@
   #viewCase3 .c3-ctl .tl{ flex:1 1 auto; position:relative; height:calc(var(--t-body) * var(--sm-lh)); cursor:pointer; }   /* 511b: one line of the words beside it (BODY at the menu's leading) */
   #viewCase3 .c3-ctl .tl::before{ content:''; position:absolute; left:0; right:0; top:calc(var(--ink-t) + var(--c3-cap) / 2 - var(--c3-ctl-bar) / 2); height:var(--c3-ctl-bar); background:currentColor; opacity:.35; }
   #viewCase3 .c3-ctl .tl i{ position:absolute; left:0; top:calc(var(--ink-t) + var(--c3-cap) / 2 - var(--c3-ctl-bar) / 2); height:var(--c3-ctl-bar); width:0; background:currentColor; }
+  /* 528 C2: the pointer's reach, past what is drawn. The timeline grows ONLY above and below -- a seek reads the pointer across
+     its width, so its width stays its own; the two buttons grow on every side. A phone's control keeps 514c's own sizes. */
+  html:not(.mob) #viewCase3 .c3-ctl .tl::after{ content:''; position:absolute; left:0; right:0; top:calc(-1 * var(--c3-ctl-hit)); bottom:calc(-1 * var(--c3-ctl-hit)); }
+  html:not(.mob) #viewCase3 .c3-ctl .pp::after, html:not(.mob) #viewCase3 .c3-ctl .fs::after{ content:''; position:absolute; inset:calc(-1 * var(--c3-ctl-hit)); }
   #viewCase3 .c3-ctl .mu{ flex:0 0 auto; color:inherit; cursor:pointer; white-space:nowrap; }
   #viewCase3 .c3-ctl .vm{ position:absolute; top:var(--c3-ctl-inset); right:var(--c3-ctl-inset); display:block; height:var(--c3-ctl-mark); color:inherit; text-decoration:none; cursor:pointer; }
   #viewCase3 .c3-ctl .vm img{ display:block; height:100%; width:auto; }
@@ -18117,7 +18126,7 @@ document.querySelectorAll('.c2-line').forEach(c2Pull);   /* 411: the contact pag
     mNavBuild();   /* 514c */
     layout();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (active() && MOB.on) layout(); });   /* 512d: a phone's live trims and word places are the web font's */
-    if (ctl) ctl.addEventListener('pointerleave', e => { if (!MOB.on) ctlShow(overFilm(e)); });   /* 514c: a finger's up is a leave -- a phone's control keeps its own time */
+    if (ctl) ctl.addEventListener('pointerleave', e => { if (!MOB.on) ctlShow(fsOn || overFilm(e)); });   /* 514c: a finger's up is a leave -- a phone's control keeps its own time. 528 C3: full screen first, as filmMove reads it -- overFilm measures the WINDOWED box, so reaching for the bar read as leaving the film and put the control away */
     if (!stripRaf) stripRaf = requestAnimationFrame(stripTick);
 
     let rt = 0;
